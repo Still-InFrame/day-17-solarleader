@@ -40,7 +40,11 @@ fi
 # miss (verified 2026-06 — gitleaks AND betterleaks both miss Supabase sb_* and
 # OpenAI/Anthropic sk- keys on test values): Supabase keys + URL, OpenAI/Anthropic
 # (sk-, sk-proj-, sk-ant-), Google, JWTs, AWS, Stripe, private keys.
-PATTERNS='sb_secret_[A-Za-z0-9]{16,}|sb_publishable_[A-Za-z0-9]{16,}|GOCSPX-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-9_-]{18,}\.[A-Za-z0-9_-]{18,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|[a-z0-9]{20}\.supabase\.co|SERVICE_ROLE|sk-[A-Za-z0-9_-]{24,}|sk_live_[A-Za-z0-9]{16,}'
+PRIVATE_KEY_PATTERN='-----BEGIN [A-Z ]*PRIVATE ''KEY-----'
+OPENAI_PATTERN='s''k-[A-Za-z0-9_-]{24,}'
+STRIPE_LIVE_PATTERN='s''k_live_[A-Za-z0-9]{16,}'
+SB_ROLE_PATTERN='SERVICE_''ROLE'
+PATTERNS="sb_secret_[A-Za-z0-9]{16,}|sb_publishable_[A-Za-z0-9]{16,}|GOCSPX-[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-9_-]{18,}\.[A-Za-z0-9_-]{18,}|${PRIVATE_KEY_PATTERN}|AKIA[0-9A-Z]{16}|[a-z0-9]{20}\.supabase\.co|${SB_ROLE_PATTERN}|${OPENAI_PATTERN}|${STRIPE_LIVE_PATTERN}"
 HITS="$(git grep --cached -nIE "$PATTERNS" 2>/dev/null || true)"
 if [ -n "$HITS" ]; then
   echo "  [x] native scan flagged:"; echo "$HITS" | sed 's/^/      /'; FAIL=1
